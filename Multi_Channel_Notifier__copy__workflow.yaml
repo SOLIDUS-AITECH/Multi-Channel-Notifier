@@ -1,0 +1,91 @@
+version: '1.0'
+blocks:
+  3f266172-a876-49e2-9648-04ad31fbe8d9:
+    type: condition
+    name: Condition 1
+    inputs:
+      conditions:
+        if: <loop.currentItem.phone> != null
+    connections:
+      conditions:
+        if:
+          - f3f76166-cdb3-4925-aa5e-364801290571
+          - 416dd630-499c-4514-89d2-20b9bbe99f65
+    parentId: 9e321be7-cf1f-493c-a186-865297f199e3
+  77ba6642-b16a-44ba-82d7-12ea7293b7fc:
+    type: function
+    name: Email Subject
+    inputs:
+      code: |-
+        const email_subject = "Gen6"
+
+        return email_subject;
+    connections:
+      success: 9e321be7-cf1f-493c-a186-865297f199e3
+  4551e14b-e7bf-4c9e-9260-68e3da4e01bc:
+    type: function
+    name: Custom Message
+    inputs:
+      code: |-
+        const message = "Dear Customer Gen6 is coming to town"
+
+        return message;
+    connections:
+      success: 9e321be7-cf1f-493c-a186-865297f199e3
+  1497e07d-8764-43e1-8655-757b0db1055b:
+    type: gmail
+    name: Gmail 1
+    inputs:
+      operation: send_gmail
+      to: <loop.currentItem.email>
+      subject: <emailsubject.result>
+      body: <custommessage.result>
+    connections:
+      success: 3f266172-a876-49e2-9648-04ad31fbe8d9
+    parentId: 9e321be7-cf1f-493c-a186-865297f199e3
+  9e321be7-cf1f-493c-a186-865297f199e3:
+    type: loop
+    name: Loop 1
+    inputs:
+      loopType: forEach
+      collection: <supabase1.results>
+    connections:
+      loop:
+        start: 1497e07d-8764-43e1-8655-757b0db1055b
+  55181ac1-48e8-4ba1-8a97-5ec596c7d4c0:
+    type: starter
+    name: Start
+    inputs:
+      startWorkflow: manual
+    connections:
+      success: c48113fc-faa1-4b56-a7a2-c71790658c98
+  c48113fc-faa1-4b56-a7a2-c71790658c98:
+    type: supabase
+    name: Supabase 1
+    inputs:
+      operation: query
+    connections:
+      success:
+        - 4551e14b-e7bf-4c9e-9260-68e3da4e01bc
+        - 77ba6642-b16a-44ba-82d7-12ea7293b7fc
+  416dd630-499c-4514-89d2-20b9bbe99f65:
+    type: twilio_sms
+    name: Twilio SMS 1
+    inputs:
+      phoneNumbers: <loop.currentItem.phone>
+      message: <custommessage.result>
+    parentId: 9e321be7-cf1f-493c-a186-865297f199e3
+  3fa0ef6e-f885-4422-8814-942cb9a90a44:
+    type: webhook
+    name: Webhook 1
+    inputs:
+      webhookProvider: generic
+    connections:
+      success: c48113fc-faa1-4b56-a7a2-c71790658c98
+  f3f76166-cdb3-4925-aa5e-364801290571:
+    type: whatsapp
+    name: WhatsApp 1
+    inputs:
+      phoneNumber: <loop.currentItem.phone>
+      message: <custommessage.result>
+    parentId: 9e321be7-cf1f-493c-a186-865297f199e3
